@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  # Central API gateway, UI and Host Orchestrator Agent
+  app:
+    build: .
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOST_AGENT_PORT=3000
+      - FLIGHT_AGENT_PORT=3001
+      - HOTEL_AGENT_PORT=3002
+      - FLIGHT_AGENT_ENDPOINT=http://flight-agent:3001
+      - HOTEL_AGENT_ENDPOINT=http://hotel-agent:3002
+      - DB_FILE_PATH=/usr/src/app/src/db/travel_planner.db
+      - REDIS_URL=redis://redis:6379
+      - SERPAPI_KEY=${SERPAPI_KEY}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY}
+      - AZURE_OPENAI_DEPLOYMENT=${AZURE_OPENAI_DEPLOYMENT}
+      - LOG_LEVEL=info
+    volumes:
+      - db-data:/usr/src/app/src/db
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: always
+
+  # Flight Search Specialist Agent
+  flight-agent:
+    build: .
+    command: ["node", "src/agents/flight-agent-server.js"]
+    ports:
+      - "${FLIGHT_AGENT_PORT:-3001}:3001"
+    environment:
+      - NODE_ENV=production
+      - FLIGHT_AGENT_PORT=3001
+      - DB_FILE_PATH=/usr/src/app/src/db/travel_planner.db
+      - SERPAPI_KEY=${SERPAPI_KEY}
+      - LOG_LEVEL=info
+    volumes:
+      - db-data:/usr/src/app/src/db
+    restart: always
+
+  # Hotel Search Specialist Agent
+  hotel-agent:
+    build: .
+    command: ["node", "src/agents/hotel-agent-server.js"]
+    ports:
+      - "${HOTEL_AGENT_PORT:-3002}:3002"
+    environment:
+      - NODE_ENV=production
+      - HOTEL_AGENT_PORT=3002
+      - DB_FILE_PATH=/usr/src/app/src/db/travel_planner.db
+      - SERPAPI_KEY=${SERPAPI_KEY}
+      - LOG_LEVEL=info
+    volumes:
+      - db-data:/usr/src/app/src/db
+    restart: always
+
+  # Cache Layer
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+volumes:
+  db-data:
+  redisdata:

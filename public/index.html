@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroRoute — Multi-Agent Travel Planner</title>
+  <meta name="description" content="Plan flights, hotels, and custom travel itineraries using Google's A2A Protocol and MCP agent orchestration.">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-theme">
+  <!-- Glow Elements -->
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <!-- App Container -->
+  <div class="app-container">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="logo">
+        <i class="fa-solid fa-compass-drafting logo-icon"></i>
+        <h1>AeroRoute</h1>
+        <span class="badge">A2A + MCP</span>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-icon" title="Toggle Light/Dark Mode">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <a href="/api-docs" target="_blank" class="btn-secondary btn-small">
+          <i class="fa-solid fa-book"></i> API Docs
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="main-grid">
+      <!-- Left Column: Input Form & Agent Panel -->
+      <section class="left-panel">
+        <div class="card glass-card form-card">
+          <div class="card-header">
+            <i class="fa-solid fa-wand-magic-sparkles icon-accent"></i>
+            <h2>Where to next?</h2>
+          </div>
+          <p class="subtitle">Tell us about your dream trip in plain English, and our agents will coordinate flights, hotels, and a day-by-day plan.</p>
+
+          <form id="trip-form">
+            <div class="form-group">
+              <label for="prompt">Describe your trip</label>
+              <textarea 
+                id="prompt" 
+                rows="4" 
+                placeholder="e.g. Create an itinerary for my trip from Delhi to Jaipur from 10 August 2026 to 12 August 2026 for 2 adults."
+                required
+              >Create an itinerary for my trip from Delhi to Jaipur from 10 August 2026 to 12 August 2026 for 2 adults.</textarea>
+            </div>
+            <button type="submit" id="submit-btn" class="btn-primary">
+              <span>Generate Itinerary</span>
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- System Status & Orchestrator Panel -->
+        <div class="card glass-card status-card">
+          <div class="card-header">
+            <i class="fa-solid fa-network-wired icon-accent"></i>
+            <h2>Agent Status</h2>
+          </div>
+          <div class="agent-list">
+            <div class="agent-item active" id="agent-host">
+              <div class="agent-avatar"><i class="fa-solid fa-shield-halved"></i></div>
+              <div class="agent-info">
+                <h3>Host Agent (Orchestrator)</h3>
+                <p>Status: <span class="status-badge green">online</span></p>
+              </div>
+            </div>
+            <div class="agent-item active" id="agent-flight">
+              <div class="agent-avatar"><i class="fa-solid fa-plane"></i></div>
+              <div class="agent-info">
+                <h3>Flight Agent (A2A)</h3>
+                <p>Status: <span class="status-badge green">online</span></p>
+              </div>
+            </div>
+            <div class="agent-item active" id="agent-hotel">
+              <div class="agent-avatar"><i class="fa-solid fa-hotel"></i></div>
+              <div class="agent-info">
+                <h3>Hotel Agent (A2A)</h3>
+                <p>Status: <span class="status-badge green">online</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Itinerary Results & Progress -->
+      <section class="right-panel">
+        <!-- Progress Container (Hidden by default) -->
+        <div id="progress-container" class="card glass-card progress-card hidden">
+          <div class="progress-header">
+            <h3>Orchestrating Agents...</h3>
+            <span id="progress-percentage">0%</span>
+          </div>
+          <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar"></div>
+          </div>
+          <div class="step-list">
+            <div class="step-item" id="step-parsing">
+              <i class="fa-solid fa-circle-notch spinner step-icon"></i>
+              <span>NLP Parsing & Extracting Intent</span>
+              <span class="step-time"></span>
+            </div>
+            <div class="step-item" id="step-flights">
+              <i class="fa-solid fa-circle-notch spinner step-icon"></i>
+              <span>Flight Agent SerpAPI query</span>
+              <span class="step-time"></span>
+            </div>
+            <div class="step-item" id="step-hotels">
+              <i class="fa-solid fa-circle-notch spinner step-icon"></i>
+              <span>Hotel Agent ranking</span>
+              <span class="step-time"></span>
+            </div>
+            <div class="step-item" id="step-itinerary">
+              <i class="fa-solid fa-circle-notch spinner step-icon"></i>
+              <span>Generating full PDF-style Itinerary</span>
+              <span class="step-time"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Container (Hidden by default) -->
+        <div id="result-container" class="result-container hidden">
+          <!-- Quick Cards Summary -->
+          <div class="quick-summary-grid">
+            <div class="summary-card glass-card">
+              <div class="summary-icon"><i class="fa-solid fa-location-dot"></i></div>
+              <div class="summary-info">
+                <span class="label">Destination</span>
+                <span class="value" id="summary-dest">-</span>
+              </div>
+            </div>
+            <div class="summary-card glass-card">
+              <div class="summary-icon"><i class="fa-solid fa-calendar-days"></i></div>
+              <div class="summary-info">
+                <span class="label">Dates</span>
+                <span class="value" id="summary-dates">-</span>
+              </div>
+            </div>
+            <div class="summary-card glass-card">
+              <div class="summary-icon"><i class="fa-solid fa-users"></i></div>
+              <div class="summary-info">
+                <span class="label">Travelers</span>
+                <span class="value" id="summary-passengers">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="tabs-container glass-card">
+            <div class="tabs-header">
+              <button class="tab-btn active" data-tab="tab-itinerary">
+                <i class="fa-solid fa-map-location-dot"></i> Itinerary
+              </button>
+              <button class="tab-btn" data-tab="tab-flights">
+                <i class="fa-solid fa-plane-departure"></i> Flight Options
+              </button>
+              <button class="tab-btn" data-tab="tab-hotels">
+                <i class="fa-solid fa-bed"></i> Hotel Options
+              </button>
+            </div>
+
+            <div class="tab-content active" id="tab-itinerary">
+              <div class="itinerary-content" id="itinerary-md-render">
+                <!-- Will render markdown here -->
+              </div>
+            </div>
+
+            <div class="tab-content" id="tab-flights">
+              <div id="flights-list" class="cards-list">
+                <!-- Flight options will be dynamically rendered -->
+              </div>
+            </div>
+
+            <div class="tab-content" id="tab-hotels">
+              <div id="hotels-list" class="cards-list">
+                <!-- Hotel options will be dynamically rendered -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Welcome Placeholder -->
+        <div id="welcome-placeholder" class="welcome-placeholder">
+          <i class="fa-solid fa-earth-americas earth-icon"></i>
+          <h2>Your Journey Begins Here</h2>
+          <p>Submit a request on the left. The Host Agent will use the A2A protocol to parallel-query the Flight Agent (querying Google Flights via MCP) and the Hotel Agent (querying hotels via MCP), combine the results, and build a beautiful, customized day-by-day travel plan.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <p>Powered by LangGraph, MCP, & Azure OpenAI GPT-4o. Design: AeroRoute premium UI.</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

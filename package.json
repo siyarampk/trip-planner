@@ -1,0 +1,59 @@
+{
+  "name": "multi-agent-travel-planner",
+  "version": "2.0.0",
+  "description": "Multi-Agent Travel Itinerary Planner using A2A Protocol, MCP, LangGraph, Azure OpenAI GPT-4o",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "start:flight-agent": "node src/agents/flight-agent-server.js",
+    "start:hotel-agent": "node src/agents/hotel-agent-server.js",
+    "start:mcp-flight": "node src/mcp/flight-mcp-server.js",
+    "start:mcp-hotel": "node src/mcp/hotel-mcp-server.js",
+    "migrate": "node src/db/migrations/run-migrations.js",
+    "test": "jest --coverage",
+    "test:unit": "jest tests/unit",
+    "test:integration": "jest tests/integration",
+    "test:e2e": "jest tests/e2e",
+    "lint": "eslint src/"
+  },
+  "keywords": [
+    "multi-agent",
+    "travel-planner",
+    "a2a-protocol",
+    "mcp",
+    "langgraph",
+    "azure-openai",
+    "serpapi"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@a2a-js/sdk": "^0.3.13",
+    "@langchain/core": "^0.3.0",
+    "@langchain/langgraph": "^0.2.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "axios": "^1.6.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^8.0.0",
+    "redis": "^4.7.0",
+    "sqlite3": "^5.1.7",
+    "swagger-jsdoc": "^6.2.0",
+    "swagger-ui-express": "^5.0.0",
+    "uuid": "^10.0.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.4",
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.0",
+    "supertest": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  }
+}
