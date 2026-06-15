@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ✈️ AeroRoute — Multi-Agent Travel Itinerary Planner
 
 > A distributed, multi-agent system that plans complete trips end-to-end. Give it a single natural-language request and it returns a day-by-day itinerary, the best flights, the best hotels, and recommended places to visit — all coordinated by three cooperating AI agents.
@@ -277,3 +278,7 @@ Contributions are welcome! Please open an issue to discuss significant changes b
 ## 📄 License
 
 ISC
+=======
+# trip-planner
+AI-powered Travel Planner built with Node.js, React, A2A Protocol, and LangGraph. The system orchestrates multiple specialized agents (Itinerary Planner, Flight Search, and Hotel Search) to create complete travel packages including flights, hotels, day-wise itineraries, budgets, and recommended places to visit.
+>>>>>>> 92e9c201ff4a66a90b650ed59dcd439a3889187a
